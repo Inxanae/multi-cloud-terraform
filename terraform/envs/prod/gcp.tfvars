@@ -1,0 +1,7 @@
+environment         = "prod"
+gcp_project         = "my-gcp-project-prod"
+gcp_region          = "us-central1"
+gcp_zone            = "us-central1-a"
+namespace           = "multi-cloud-prod"
+remote_state_bucket = "multi-cloud-terraform-state-gcp-prod"
+dns_managed_zone    = "example-zone"

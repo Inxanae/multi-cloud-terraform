@@ -1,0 +1,7 @@
+environment         = "staging"
+gcp_project         = "my-gcp-project-staging"
+gcp_region          = "us-central1"
+gcp_zone            = "us-central1-a"
+namespace           = "multi-cloud-staging"
+remote_state_bucket = "multi-cloud-terraform-state-gcp-staging"
+dns_managed_zone    = "example-zone"

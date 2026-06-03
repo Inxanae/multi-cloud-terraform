@@ -1,0 +1,90 @@
+name: Terraform Multi-Cloud
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  terraform:
+    name: Terraform plan/apply for ${{ matrix.cloud }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cloud: [aws, gcp]
+        environment: [dev, staging, prod]
+    environment: ${{ matrix.environment }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Set up cloud credentials
+        if: matrix.cloud == 'aws'
+        run: |
+          echo "AWS credentials should be configured via GitHub Secrets or Vault"
+      - name: Set up GCP credentials
+        if: matrix.cloud == 'gcp'
+        uses: google-github-actions/auth@v1
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account_email: ${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}
+
+      - name: Select Terraform directory
+        run: echo "TF_DIR=terraform/${{ matrix.cloud }}" >> $GITHUB_ENV
+
+      - name: Configure backend file
+        run: |
+          cp terraform/envs/${{ matrix.environment }}/backend-${{ matrix.cloud }}.tfvars terraform/${{ matrix.cloud }}/backend.tfvars
+
+      - name: Terraform fmt
+        run: terraform fmt -recursive terraform/${{ matrix.cloud }}
+
+      - name: Terraform init
+        run: terraform -chdir=terraform/${{ matrix.cloud }} init -backend-config=backend.tfvars
+
+      - name: Terraform validate
+        run: terraform -chdir=terraform/${{ matrix.cloud }} validate
+
+      - name: Terraform plan
+        run: terraform -chdir=terraform/${{ matrix.cloud }} plan -var-file=../envs/${{ matrix.environment }}/${{ matrix.cloud }}.tfvars -out=plan-${{ matrix.cloud }}.tfplan
+
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-${{ matrix.cloud }}-${{ matrix.environment }}
+          path: terraform/${{ matrix.cloud }}/plan-${{ matrix.cloud }}.tfplan
+
+  apply:
+    name: Terraform apply for AWS and GCP
+    needs: terraform
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cloud: [aws, gcp]
+        environment: [dev, staging, prod]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Configure backend file
+        run: |
+          cp terraform/envs/${{ matrix.environment }}/backend-${{ matrix.cloud }}.tfvars terraform/${{ matrix.cloud }}/backend.tfvars
+
+      - name: Terraform init
+        run: terraform -chdir=terraform/${{ matrix.cloud }} init -backend-config=backend.tfvars
+
+      - name: Terraform apply
+        run: terraform -chdir=terraform/${{ matrix.cloud }} apply -var-file=../envs/${{ matrix.environment }}/${{ matrix.cloud }}.tfvars -auto-approve

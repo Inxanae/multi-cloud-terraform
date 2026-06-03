@@ -1,0 +1,7 @@
+environment         = "dev"
+gcp_project         = "my-gcp-project-dev"
+gcp_region          = "us-central1"
+gcp_zone            = "us-central1-a"
+namespace           = "multi-cloud-dev"
+remote_state_bucket = "multi-cloud-terraform-state-gcp-dev"
+dns_managed_zone    = "example-zone"

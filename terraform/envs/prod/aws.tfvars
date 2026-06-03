@@ -1,0 +1,6 @@
+environment         = "prod"
+aws_region          = "us-east-1"
+namespace           = "multi-cloud-prod"
+remote_state_bucket = "multi-cloud-terraform-state-aws-prod"
+route53_zone_id     = "ZXXXXXXXXXXXXX"
+db_password         = "ChangeMeProd123!"

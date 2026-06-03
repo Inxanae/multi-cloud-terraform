@@ -1,0 +1,6 @@
+environment         = "dev"
+aws_region          = "us-east-1"
+namespace           = "multi-cloud-dev"
+remote_state_bucket = "multi-cloud-terraform-state-aws-dev"
+route53_zone_id     = "ZXXXXXXXXXXXXX"
+db_password         = "ChangeMe123!"

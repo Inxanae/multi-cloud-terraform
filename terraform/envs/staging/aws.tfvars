@@ -1,0 +1,6 @@
+environment         = "staging"
+aws_region          = "us-east-1"
+namespace           = "multi-cloud-staging"
+remote_state_bucket = "multi-cloud-terraform-state-aws-staging"
+route53_zone_id     = "ZXXXXXXXXXXXXX"
+db_password         = "ChangeMeStaging123!"
